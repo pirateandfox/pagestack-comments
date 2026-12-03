@@ -1,16 +1,21 @@
-# The comment service. One Worker and one D1 database serve every site.
+# The comment service as PageStack runs it (comments.pagestack.dev). One Worker and one D1
+# database serve every site. To run your own, change account_id, database_id, ORIGIN, MAIL_FROM
+# and the route.
 name = "pagestack-comments"
 main = "src/service/worker.ts"
+account_id = "d7ef50fa1b324aead2f2d132d78f6afd"
+routes = [{ pattern = "comments.pagestack.dev", custom_domain = true }]
+workers_dev = false
 compatibility_date = "2026-11-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "pagestack-comments"
-database_id = "REPLACE_WITH_DATABASE_ID" # npx wrangler d1 create pagestack-comments
+database_id = "923c13a0-8c7d-440d-aec5-b15037b42a07"
 
 [vars]
-ORIGIN = "https://comments.example.com" # where this Worker is served
-MAIL_FROM = "Comments <comments@example.com>"
+ORIGIN = "https://comments.pagestack.dev"
+MAIL_FROM = "PageStack <support@pagestack.dev>"
 
 # Daily: delete spam and deleted comments after 30 days.
 [triggers]
