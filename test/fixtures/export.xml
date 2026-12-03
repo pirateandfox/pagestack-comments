@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>A blog</title>
+  <wp:author><wp:author_id>1</wp:author_id><wp:author_login><![CDATA[admin]]></wp:author_login></wp:author>
+  <wp:author><wp:author_id>2</wp:author_id><wp:author_login><![CDATA[guest]]></wp:author_login></wp:author>
+  <item>
+    <title>First loaf</title>
+    <link>https://blog.test/first-loaf/</link>
+    <dc:creator><![CDATA[admin]]></dc:creator>
+    <wp:post_id>10</wp:post_id>
+    <wp:post_name><![CDATA[first-loaf]]></wp:post_name>
+    <wp:post_type><![CDATA[post]]></wp:post_type>
+    <wp:comment_status><![CDATA[open]]></wp:comment_status>
+    <wp:comment>
+      <wp:comment_id>101</wp:comment_id>
+      <wp:comment_author><![CDATA[Ada]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[Ada@Example.com]]></wp:comment_author_email>
+      <wp:comment_author_url>https://ada.test</wp:comment_author_url>
+      <wp:comment_date><![CDATA[2025-04-02 09:11:00]]></wp:comment_date>
+      <wp:comment_date_gmt><![CDATA[2025-04-02 14:11:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[Lovely <b>crust</b>.<script>x</script>
+
+Second para]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[comment]]></wp:comment_type>
+      <wp:comment_parent>0</wp:comment_parent>
+      <wp:comment_user_id>0</wp:comment_user_id>
+      <wp:commentmeta><wp:meta_key><![CDATA[akismet_result]]></wp:meta_key><wp:meta_value><![CDATA[false]]></wp:meta_value></wp:commentmeta>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>102</wp:comment_id>
+      <wp:comment_author><![CDATA[The Baker]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[baker@blog.test]]></wp:comment_author_email>
+      <wp:comment_author_url></wp:comment_author_url>
+      <wp:comment_date><![CDATA[2025-04-03 10:00:00]]></wp:comment_date>
+      <wp:comment_date_gmt><![CDATA[2025-04-03 15:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[Thanks &amp; welcome!]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[]]></wp:comment_type>
+      <wp:comment_parent>101</wp:comment_parent>
+      <wp:comment_user_id>1</wp:comment_user_id>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>103</wp:comment_id>
+      <wp:comment_author><![CDATA[Spammer]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[s@spam.test]]></wp:comment_author_email>
+      <wp:comment_date_gmt><![CDATA[2025-04-04 15:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[buy now]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[spam]]></wp:comment_approved>
+      <wp:comment_parent>0</wp:comment_parent>
+      <wp:comment_user_id>0</wp:comment_user_id>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>104</wp:comment_id>
+      <wp:comment_author><![CDATA[Other blog]]></wp:comment_author>
+      <wp:comment_date_gmt><![CDATA[2025-04-05 15:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[[...] linked here [...]]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[pingback]]></wp:comment_type>
+      <wp:comment_parent>0</wp:comment_parent>
+      <wp:comment_user_id>0</wp:comment_user_id>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>105</wp:comment_id>
+      <wp:comment_author><![CDATA[Reply to spam]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[r@x.test]]></wp:comment_author_email>
+      <wp:comment_date_gmt><![CDATA[0000-00-00 00:00:00]]></wp:comment_date_gmt>
+      <wp:comment_date><![CDATA[2025-04-06 08:00:00]]></wp:comment_date>
+      <wp:comment_content><![CDATA[huh?]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_parent>103</wp:comment_parent>
+      <wp:comment_user_id>0</wp:comment_user_id>
+    </wp:comment>
+  </item>
+  <item>
+    <title>Closed post</title>
+    <dc:creator><![CDATA[guest]]></dc:creator>
+    <wp:post_id>11</wp:post_id>
+    <wp:post_name><![CDATA[closed-post]]></wp:post_name>
+    <wp:post_type><![CDATA[post]]></wp:post_type>
+    <wp:comment_status><![CDATA[closed]]></wp:comment_status>
+  </item>
+  <item>
+    <title>Attachment</title>
+    <wp:post_name><![CDATA[img]]></wp:post_name>
+    <wp:post_type><![CDATA[attachment]]></wp:post_type>
+  </item>
+</channel>
+</rss>

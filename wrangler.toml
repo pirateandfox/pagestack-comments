@@ -1,0 +1,20 @@
+# The comment service. One Worker and one D1 database serve every site.
+name = "pagestack-comments"
+main = "src/service/worker.ts"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pagestack-comments"
+database_id = "REPLACE_WITH_DATABASE_ID" # npx wrangler d1 create pagestack-comments
+
+[vars]
+ORIGIN = "https://comments.example.com" # where this Worker is served
+MAIL_FROM = "Comments <comments@example.com>"
+
+# Daily: delete spam and deleted comments after 30 days.
+[triggers]
+crons = ["17 4 * * *"]
+
+# Secrets (npx wrangler secret put NAME): SIGNING_SECRET, ADMIN_TOKEN, GITHUB_APP_ID,
+# GITHUB_APP_PRIVATE_KEY (PKCS#8), RESEND_API_KEY

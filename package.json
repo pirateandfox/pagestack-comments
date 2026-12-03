@@ -1,0 +1,48 @@
+{
+  "name": "@pirateandfox/pagestack-comments",
+  "version": "0.1.0",
+  "description": "Comments for PageStack sites: a form and thread for your posts, a small service that holds new comments for approval, and an importer from WordPress.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pirateandfox/pagestack-comments.git"
+  },
+  "exports": {
+    "./Comments.astro": "./astro/Comments.astro",
+    "./model": "./src/core/model.ts",
+    "./wxr": "./src/import/wxr.ts"
+  },
+  "bin": {
+    "pagestack-comments-import": "./bin/import-wxr.ts"
+  },
+  "files": [
+    "astro",
+    "bin",
+    "src/core",
+    "src/import",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --no-warnings --test test/*.test.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc -p ."
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

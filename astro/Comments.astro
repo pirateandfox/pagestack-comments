@@ -1,0 +1,133 @@
+---
+// Comments under a post: the approved thread, built into the page, and the form, which posts to
+// the comment service. Works without JavaScript; with it, the form posts in place, remembers the
+// commenter, and replies open under the comment they answer.
+//
+//   import Comments from '@pirateandfox/pagestack-comments/Comments.astro';
+//   <Comments post={entry.id} site="my-site" service="https://comments.example.com" />
+//
+// The thread comes from src/content/comments/<post>.json (or the `comments` prop).
+import { thread, type CommentsFile, type ThreadNode } from '../src/core/model.ts';
+
+interface Props {
+  /** The post's slug: the comments file name and what the service stores the comment under. */
+  post: string;
+  /** The site's id in the comment service. */
+  site: string;
+  /** The comment service's origin. */
+  service: string;
+  /** Turnstile site key for this site's domain. */
+  turnstileSiteKey?: string;
+  /** No new comments: the thread still shows. */
+  closed?: boolean;
+  /** The comments file; default: read from src/content/comments. */
+  comments?: CommentsFile;
+  /** Where the form returns to without JavaScript; default: this page. */
+  returnUrl?: string;
+  /** Replies nest this deep at most (WordPress default: 5). */
+  maxDepth?: number;
+  locale?: string;
+  /** Heading, e.g. "3 comments". Receives the count. */
+  heading?: (count: number) => string;
+  /** Gravatar's default image for people without one: mp, identicon, retro, blank… */
+  avatarDefault?: string;
+}
+
+const {
+  post, site, service, turnstileSiteKey, closed = false, returnUrl, maxDepth = 5, locale = 'en-US',
+  heading = (n: number) => (n === 0 ? 'Comments' : n === 1 ? '1 comment' : `${n.toLocaleString(locale)} comments`),
+  avatarDefault = 'mp',
+} = Astro.props;
+
+let file = Astro.props.comments;
+if (!file) {
+  const all = import.meta.glob<{ default: CommentsFile }>('/src/content/comments/*.json', { eager: true });
+  file = all[`/src/content/comments/${post}.json`]?.default ?? { post, comments: [] };
+}
+const tree = thread(file.comments, maxDepth);
+const count = file.comments.length;
+const action = `${service.replace(/\/+$/, '')}/v1/${encodeURIComponent(site)}/comments`;
+const back = returnUrl ?? Astro.url.href;
+const avatar = (h: string | null) => `https://gravatar.com/avatar/${h ?? '0'.repeat(64)}?s=96&d=${encodeURIComponent(avatarDefault)}`;
+const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' });
+const anchor = (c: ThreadNode) => `comment-${c.wp ?? c.id}`;
+---
+<section class="psc" id="comments" data-psc data-max-depth={maxDepth}>
+  <h2 class="psc__heading">{heading(count)}</h2>
+
+  {count > 0 && (
+    <ol class="psc__list">
+      {tree.map(function renderNode(c: ThreadNode): any {
+        return (
+          <li class:list={['psc__item', c.owner && 'psc__item--owner']} id={anchor(c)} data-id={c.id} data-depth={c.depth}>
+            <article class="psc__comment">
+              <header class="psc__meta">
+                <img class="psc__avatar" src={avatar(c.avatar)} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                <span class="psc__name">{c.url ? <a href={c.url} rel="nofollow ugc noopener">{c.name}</a> : c.name}</span>
+                {c.owner && <span class="psc__badge">Author</span>}
+                <a class="psc__date" href={`#${anchor(c)}`}><time datetime={c.date}>{fmt.format(new Date(c.date))}</time></a>
+              </header>
+              <div class="psc__body" set:html={c.html} />
+              {!closed && <a class="psc__reply" href="#respond" data-reply={c.id} data-name={c.name}>Reply</a>}
+            </article>
+            {c.replies.length > 0 && <ol class="psc__list psc__list--replies">{c.replies.map(renderNode)}</ol>}
+          </li>
+        );
+      })}
+    </ol>
+  )}
+
+  {closed ? (
+    <p class="psc__closed">Comments are closed.</p>
+  ) : (
+    <div class="psc__respond" id="respond">
+      <h3 class="psc__title"><span data-psc-title>Leave a comment</span> <a href="#respond" class="psc__cancel" data-psc-cancel hidden>Cancel reply</a></h3>
+      <p class="psc__note psc__note--held" id="comment-held">Thanks! Your comment is waiting for approval and will appear once it’s approved.</p>
+      <p class="psc__note psc__note--held" id="comment-confirm">Thanks! Please check your email and follow the link to confirm your comment.</p>
+      <form class="psc__form" method="post" action={action} data-psc-form>
+        <input type="hidden" name="post" value={post} />
+        <input type="hidden" name="parent" value="" />
+        <input type="hidden" name="return" value={back} />
+        <div class="psc__hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="psc__field"><label for={`psc-comment-${post}`}>Comment</label><textarea id={`psc-comment-${post}`} name="comment" rows="6" maxlength="5000" required></textarea></p>
+        <div class="psc__row">
+          <p class="psc__field"><label for={`psc-name-${post}`}>Name</label><input id={`psc-name-${post}`} name="name" autocomplete="name" maxlength="100" required /></p>
+          <p class="psc__field"><label for={`psc-email-${post}`}>Email <span class="psc__hint">(never shown)</span></label><input id={`psc-email-${post}`} name="email" type="email" autocomplete="email" maxlength="200" required /></p>
+          <p class="psc__field"><label for={`psc-url-${post}`}>Website <span class="psc__hint">(optional)</span></label><input id={`psc-url-${post}`} name="url" inputmode="url" autocomplete="url" maxlength="300" /></p>
+        </div>
+        <p class="psc__remember"><label><input type="checkbox" name="remember" /> Remember me on this browser for next time</label></p>
+        {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>}
+        <p class="psc__foot"><button class="psc__submit" type="submit">Post comment</button> <span class="psc__status" role="status" aria-live="polite" data-psc-status></span></p>
+      </form>
+    </div>
+  )}
+</section>
+{!closed && turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>import './comments-client.ts';</script>
+
+<style is:global>
+  .psc { --psc-line: color-mix(in srgb, currentColor 15%, transparent); --psc-muted: color-mix(in srgb, currentColor 60%, transparent); margin-block: 3rem; }
+  .psc__list { list-style: none; margin: 0; padding: 0; }
+  .psc__list--replies { margin-inline-start: clamp(1rem, 4vw, 3rem); border-inline-start: 2px solid var(--psc-line); padding-inline-start: 1rem; }
+  .psc__comment { padding-block: 1rem; border-block-end: 1px solid var(--psc-line); }
+  .psc__meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .psc__avatar { width: 40px; height: 40px; border-radius: 50%; }
+  .psc__name { font-weight: 600; }
+  .psc__badge { font-size: .75em; padding: .05em .45em; border: 1px solid var(--psc-line); border-radius: 4px; }
+  .psc__date { color: var(--psc-muted); font-size: .9em; text-decoration: none; }
+  .psc__body > :last-child { margin-block-end: 0; }
+  .psc__reply { font-size: .9em; }
+  .psc__respond { margin-block-start: 1.5rem; }
+  .psc__title { font-size: 1.15em; margin-block: 0 .8rem; }
+  .psc__cancel { font-size: .8em; font-weight: normal; margin-inline-start: .5rem; }
+  .psc__item:target > .psc__comment { background: color-mix(in srgb, currentColor 5%, transparent); }
+  .psc__form { display: grid; gap: .8rem; }
+  .psc__row { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .psc__field { margin: 0; display: grid; gap: .3rem; }
+  .psc__field input, .psc__field textarea { font: inherit; width: 100%; box-sizing: border-box; }
+  .psc__hint, .psc__status { color: var(--psc-muted); font-size: .9em; }
+  .psc__remember, .psc__foot { margin: 0; }
+  .psc__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .psc__note { display: none; }
+  .psc__note:target, .psc__note.is-shown { display: block; padding: .8rem 1rem; border: 1px solid var(--psc-line); border-radius: 6px; }
+</style>

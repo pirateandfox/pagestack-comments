@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+*.tgz
+known-commenters.json
+.dev.vars
