@@ -43,7 +43,8 @@ export class GitHubApp implements RepoFiles {
   private appId: string;
   private pem: string;
   private fetchFn: typeof fetch;
-  constructor(appId: string, pem: string, fetchFn: typeof fetch = fetch) {
+  constructor(appId: string, pem: string, fetchFn: typeof fetch = (input, init) => fetch(input, init)) {
+    // Not `fetch` itself: Workers refuse it when it's called as a method of another object.
     this.appId = appId;
     this.pem = pem;
     this.fetchFn = fetchFn;

@@ -28,7 +28,8 @@ export class ResendMailer implements Mailer {
   private apiKey: string;
   private from: string;
   private fetchFn: typeof fetch;
-  constructor(apiKey: string, from: string, fetchFn: typeof fetch = fetch) {
+  constructor(apiKey: string, from: string, fetchFn: typeof fetch = (input, init) => fetch(input, init)) {
+    // Not `fetch` itself: Workers refuse it when it's called as a method of another object.
     this.apiKey = apiKey;
     this.from = from;
     this.fetchFn = fetchFn;
